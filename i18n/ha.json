@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "Dreama",
+    "disclaimer": "Wannan taimakon tantancewa ne kawai kuma ba ya tabbatar da cutar siga.",
+    "ogtt_disclaimer": "Wannan bayanin gwajin tantancewa ne kuma ba ya maye gurbin binciken likita.",
+    "provisional_banner": "Ƙiyasi ne kawai; za a sake duba shi idan an haɗu da intanet.",
+    "sync_changed_notice": "An sabunta sakamakon tantancewar ku bayan an haɗa da uwar garken Dreama."
+  },
+  "tiers": {
+    "Low": "Ƙaramin haɗari",
+    "Moderate": "Matsakaicin haɗari",
+    "High": "Babban haɗari",
+    "Very High": "Babban haɗari sosai"
+  },
+  "confidence": {
+    "High": "Babban tabbaci",
+    "Medium": "Matsakaicin tabbaci",
+    "Low": "Ƙaramin tabbaci"
+  },
+  "next_steps": {
+    "screen_again_12m": "Sake yin tantancewa bayan watanni 12, ko da wuri idan kun lura da ƙishirwa mai yawa, yawan fitsari, ko gajiya marar dalili.",
+    "clinic_check_next_visit": "Tambayi ma'aikaciyar jinya ko likita gwajin sukarin jini ko OGTT a ziyararku ta gaba, kuma ku sake tantancewa bayan watanni 6.",
+    "see_doctor_1_2w": "Ku ga likita cikin mako 1 zuwa 2 domin yin gwajin HbA1c ko sukarin jini kafin cin abinci.",
+    "see_doctor_24_48h": "Ku ga likita cikin awanni 24 zuwa 48 domin yin gwajin sukarin jini ko HbA1c. Kada ku jira alamomi su ƙara tsanani.",
+    "speak_to_clinic_pregnancy": "Maki na tantance cutar siga ba a tsara shi don mata masu ciki ba. Ku tuntuɓi asibitin awo don gwajin sukarin jini da ya dace."
+  },
+  "reasons": {
+    "high_glucose": "Sakamakon sukarin jini mai hawa",
+    "high_bmi": "Nauyin jiki da auna kugu",
+    "family_history": "Tarihin cutar siga a cikin iyali",
+    "age": "Tasirin shekaru",
+    "high_bp": "Hawan jini ko shan maganin hawan jini",
+    "low_activity": "Ƙarancin motsa jiki a mako",
+    "female_history": "Tarihin cutar siga a lokacin ciki, haihuwar jariri sama da kilo 4, ko PCOS",
+    "prior_high_glucose": "Tsohon tarihin hawan sukarin jini",
+    "diagnostic_range": "Sukarin jini ko HbA1c yana cikin matakin cutar siga",
+    "classic_symptoms": "Alamomin cutar siga guda biyu ko fiye",
+    "sudden_onset": "Alamomi sun fara ba zato ba tsammani cikin 'yan makonnin da suka wuce",
+    "symptoms": "Alamomin da aka bayar sun ƙara matakin haɗarin ku"
+  },
+  "alerts": {
+    "emergency_title": "Nemi taimakon likita yanzu.",
+    "emergency_body": "Amsoshin ku na iya zama alamar babbar matsala. Ku tafi asibiti mafi kusa nan take.",
+    "hypoglycemia_title": "Sha abin zaƙi mai sauri yanzu.",
+    "hypoglycemia_body": "Sukarin jinin ku ya yi ƙasa sosai. Ku sha kwayoyin glucose 3 zuwa 4, rabin kofi na ruwan 'ya'yan itace mai zaƙi, ko cokali 1 na zuma, sannan ku sake gwada bayan mintuna 15.",
+    "severe_hyperglycemia_title": "Nemi taimakon likita a yau.",
+    "severe_hyperglycemia_body": "Sukarin jinin ku ya yi sama da haɗari. Ku sha ruwa idan za ku iya kuma ku tafi asibiti mafi kusa.",
+    "call_emergency": "Kira lambar gaggawa (112)",
+    "find_hospital": "Nemo asibiti mafi kusa"
+  },
+  "ogtt": {
+    "fasting_prep": "Ku yi azumi na awanni 8 zuwa 14 kafin gwajin farko (ana iya shan ruwa).",
+    "indicative_only": "Alamomi ne kawai. Ku tabbatar a dakin gwaji (laboratory).",
+    "late_note": "An ɗauki gwaji na biyu fiye da mintuna 10 bayan sa'o'i 2, saboda haka sakamakon na iya zama ƙasa da inganci.",
+    "categories": {
+      "normal": "Daidai",
+      "prediabetes": "Kusa da cutar siga",
+      "diabetes": "Matakin cutar siga"
+    }
+  }
+}

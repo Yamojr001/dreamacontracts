@@ -1,0 +1,11 @@
+{
+  "note": "TEMPLATE ONLY — Promote to boundaries_and_worked_examples.json as soon as the DRID v2: Dreama Diabetes Risk Index Specification sub-score tables and Worked Examples A & B are provided. Do NOT guess sub-score values.",
+  "required_cases_from_build_guide_section_8": [
+    "Boundaries: Glucose 99, 100, 125, 126",
+    "Boundaries: BMI 24.9, 25, 29.9, 30",
+    "Boundaries: BP 119/79, 120/79, 129/79, 130/79, 118/85",
+    "Boundaries: Age 34, 35, 44, 45, 64, 65",
+    "Missing data: Only 4 items answered; glucose omitted; male user (female item excluded)",
+    "Worked examples: Examples A and B from DRID v2 spec + Build Guide Section 5.4 example (age 50, male, 172cm, 92kg, parent_or_sibling, 135/85, under_60 -> score 95, Very High, Medium)"
+  ]
+}

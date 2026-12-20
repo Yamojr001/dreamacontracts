@@ -1,0 +1,716 @@
+openapi: 3.1.0
+info:
+  title: Dreama API
+  version: 1.0.0
+  description: >
+    Authoritative REST v1 contract for Dreama (SIFI mHealth Limited) — diabetes risk screening
+    (DRID v2), OGTT workflow, monitoring logs, NDPR data rights, and role-scoped admin console.
+servers:
+  - url: http://127.0.0.1:8000/v1
+    description: Local Laravel development server
+paths:
+  /auth/request-otp:
+    post:
+      operationId: requestOtp
+      tags: [Auth]
+      summary: Request a 6-digit login/signup OTP via SMS or email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone: { type: string, example: "+2348031234567" }
+                email: { type: string, format: email }
+                language: { $ref: "#/components/schemas/Language" }
+      responses:
+        "200":
+          description: OTP dispatched
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sent, expires_in_seconds]
+                properties:
+                  sent: { type: boolean }
+                  expires_in_seconds: { type: integer }
+  /auth/verify-otp:
+    post:
+      operationId: verifyOtp
+      tags: [Auth]
+      summary: Verify 6-digit OTP and issue Sanctum bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                phone: { type: string }
+                email: { type: string, format: email }
+                code: { type: string, pattern: "^[0-9]{6}$" }
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthTokenResponse" }
+  /auth/login:
+    post:
+      operationId: login
+      tags: [Auth]
+      summary: Email/password sign-in (returns 2FA challenge for staff roles)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+                totp_code: { type: string }
+                backup_code: { type: string }
+      responses:
+        "200":
+          description: Token issued or 2FA challenge required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthTokenResponse" }
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { description: Revoked current token }
+
+  /consents:
+    post:
+      operationId: recordConsent
+      tags: [Consents]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [policy_version, accepted]
+              properties:
+                policy_version: { type: string, example: "2026-12-v1" }
+                accepted: { type: boolean, enum: [true] }
+      responses:
+        "201":
+          description: Consent recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, policy_version, accepted_at]
+                properties:
+                  id: { type: integer }
+                  policy_version: { type: string }
+                  accepted_at: { type: string, format: date-time }
+
+  /rules/current:
+    get:
+      operationId: getCurrentRules
+      tags: [Rules]
+      summary: Fetch the live versioned DRID rules JSON
+      responses:
+        "200":
+          description: Live rules payload
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleSetPayload" }
+
+  /screenings:
+    get:
+      operationId: listScreenings
+      tags: [Screenings]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: User screening history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/ScreeningRecord" }
+    post:
+      operationId: createScreening
+      tags: [Screenings]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScreeningInput" }
+      responses:
+        "201":
+          description: Server-computed screening result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScreeningRecord" }
+
+  /screenings/sync:
+    post:
+      operationId: syncScreenings
+      tags: [Screenings]
+      security: [{ bearerAuth: [] }]
+      summary: Batch-sync offline Flutter screenings; server recomputes every item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [client_uuid, client_recorded_at, answers, device_result]
+                    properties:
+                      client_uuid: { type: string, format: uuid }
+                      client_recorded_at: { type: string, format: date-time }
+                      answers: { $ref: "#/components/schemas/ScreeningInput" }
+                      device_result: { $ref: "#/components/schemas/ScreeningResult" }
+      responses:
+        "200":
+          description: Recomputed sync outcomes with drift flags
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required: [client_uuid, record, changed]
+                      properties:
+                        client_uuid: { type: string, format: uuid }
+                        record: { $ref: "#/components/schemas/ScreeningRecord" }
+                        changed: { type: boolean }
+                        previous_tier: { type: [string, "null"] }
+
+  /screenings/{id}:
+    get:
+      operationId: getScreening
+      tags: [Screenings]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Single screening detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScreeningRecord" }
+
+  /ogtt:
+    get:
+      operationId: listOgttTests
+      tags: [OGTT]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: User OGTT history
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/OgttTest" }
+    post:
+      operationId: startOgttTest
+      tags: [OGTT]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pregnant, diagnosed, unwell_today, prep_confirmed]
+              properties:
+                pregnant: { type: boolean }
+                diagnosed: { type: boolean }
+                unwell_today: { type: boolean }
+                prep_confirmed: { type: boolean }
+      responses:
+        "201":
+          description: OGTT session started
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OgttTest" }
+        "422":
+          description: User ineligible or prep not confirmed
+
+  /ogtt/{id}:
+    get:
+      operationId: getOgttTest
+      tags: [OGTT]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OGTT test detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OgttTest" }
+
+  /ogtt/{id}/baseline:
+    patch:
+      operationId: recordOgttBaseline
+      tags: [OGTT]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [baseline_value, baseline_unit, baseline_source, baseline_time]
+              properties:
+                baseline_value: { type: number }
+                baseline_unit: { $ref: "#/components/schemas/GlucoseUnitEnum" }
+                baseline_source: { $ref: "#/components/schemas/ReadingSource" }
+                baseline_time: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Baseline saved (or test stopped if <70 or >250 mg/dL)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OgttTest" }
+
+  /ogtt/{id}/drink-started:
+    patch:
+      operationId: markOgttDrinkStarted
+      tags: [OGTT]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [drink_started_at]
+              properties:
+                drink_started_at: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Timer started and 2-hour reminder queued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OgttTest" }
+
+  /ogtt/{id}/second-reading:
+    patch:
+      operationId: recordOgttSecondReading
+      tags: [OGTT]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [second_value, second_unit, second_source, second_time]
+              properties:
+                second_value: { type: number }
+                second_unit: { $ref: "#/components/schemas/GlucoseUnitEnum" }
+                second_source: { $ref: "#/components/schemas/ReadingSource" }
+                second_time: { type: string, format: date-time }
+      responses:
+        "200":
+          description: OGTT completed with overall category and reliability notes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OgttTest" }
+
+  /ogtt/{id}/abandon:
+    post:
+      operationId: abandonOgttTest
+      tags: [OGTT]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [abandon_reason]
+              properties:
+                abandon_reason:
+                  type: string
+                  enum: [ate_or_drank, vomited, unwell, ran_out_of_time, other]
+      responses:
+        "200":
+          description: OGTT marked abandoned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OgttTest" }
+
+  /glucose-logs:
+    get:
+      operationId: listGlucoseLogs
+      tags: [Monitoring]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Monitoring glucose readings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/GlucoseLog" }
+    post:
+      operationId: createGlucoseLog
+      tags: [Monitoring]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value, unit, context, logged_at]
+              properties:
+                value: { type: number }
+                unit: { $ref: "#/components/schemas/GlucoseUnitEnum" }
+                context: { type: string, enum: [fasting, after_meal, random, bedtime] }
+                logged_at: { type: string, format: date-time }
+      responses:
+        "201":
+          description: Reading stored with out-of-range flag
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GlucoseLog" }
+
+  /me:
+    get:
+      operationId: getProfile
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: User profile }
+    patch:
+      operationId: updateProfile
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 120 }
+                language: { $ref: "#/components/schemas/Language" }
+                state: { type: string }
+                lga: { type: [string, "null"] }
+      responses:
+        "200": { description: Updated profile }
+    delete:
+      operationId: deleteAccount
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "202": { description: Account and health data deletion queued (NDPR) }
+
+  /me/export:
+    get:
+      operationId: exportMyData
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Portable JSON export of user profile, consents, screenings, OGTT, and glucose logs }
+
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Role-scoped aggregates }
+  /admin/screenings:
+    get:
+      operationId: listAdminScreenings
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: De-identified screening list }
+  /admin/ogtt:
+    get:
+      operationId: listAdminOgtt
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: De-identified OGTT records }
+  /admin/alerts:
+    get:
+      operationId: listAdminAlerts
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Safety alert review queue }
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Member and staff accounts (role-restricted) }
+  /admin/rules:
+    get:
+      operationId: listRuleVersions
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Rule version history }
+    post:
+      operationId: createRuleDraft
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Draft rule version created }
+  /admin/rules/{id}/submit:
+    post:
+      operationId: submitRuleVersion
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Golden tests run and rule moved to in_review }
+  /admin/rules/{id}/approve:
+    post:
+      operationId: approveRuleVersion
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Clinician approval recorded }
+  /admin/rules/{id}/publish:
+    post:
+      operationId: publishRuleVersion
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Rule promoted to live after golden test verification }
+  /admin/messages:
+    get:
+      operationId: listAdminMessages
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: EN/HA clinical messages }
+    put:
+      operationId: upsertAdminMessage
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Message saved }
+  /admin/audit-log:
+    get:
+      operationId: listAuditLogs
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Immutable staff action audit log }
+  /admin/reports:
+    post:
+      operationId: createAdminReport
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "202": { description: De-identified report export queued }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+  schemas:
+    Language:
+      type: string
+      enum: [en, ha]
+    GlucoseUnitEnum:
+      type: string
+      enum: [mmol, mgdl]
+    ReadingSource:
+      type: string
+      enum: [laboratory, meter]
+    AuthTokenResponse:
+      type: object
+      required: [requires_two_factor]
+      properties:
+        requires_two_factor: { type: boolean }
+        token: { type: [string, "null"] }
+        user:
+          type: object
+          properties:
+            id: { type: integer }
+            name: { type: [string, "null"] }
+            language: { $ref: "#/components/schemas/Language" }
+            state: { type: [string, "null"] }
+            lga: { type: [string, "null"] }
+            roles:
+              type: array
+              items: { type: string, enum: [super_admin, clinician, analyst, support] }
+    ScreeningInput:
+      type: object
+      required: [diagnosed, emergency_symptoms]
+      properties:
+        diagnosed: { type: boolean }
+        emergency_symptoms: { type: boolean }
+        age_years: { type: integer, minimum: 18, maximum: 120 }
+        sex: { type: string, enum: [male, female] }
+        pregnant_now: { type: [boolean, "null"] }
+        height_cm: { type: [number, "null"], minimum: 80, maximum: 260 }
+        weight_kg: { type: [number, "null"], minimum: 25, maximum: 350 }
+        waist_cm: { type: [number, "null"], minimum: 40, maximum: 220 }
+        family_history:
+          type: [string, "null"]
+          enum: [parent_or_sibling, other_relative, none, unknown, null]
+        prior_high_glucose:
+          type: [string, "null"]
+          enum: [yes, no, not_sure, null]
+        systolic: { type: [integer, "null"], minimum: 60, maximum: 280 }
+        diastolic: { type: [integer, "null"], minimum: 30, maximum: 180 }
+        on_bp_medication: { type: [boolean, "null"] }
+        activity_band:
+          type: [string, "null"]
+          enum: [under_60, 60_to_149, 150_plus, null]
+        female_history: { type: [boolean, "null"] }
+        cardio_history:
+          type: [string, "null"]
+          enum: [yes, no, not_sure, null]
+        glucose_value: { type: [number, "null"] }
+        glucose_unit:
+          type: [string, "null"]
+          enum: [mmol, mgdl, null]
+        fasted_8h: { type: [boolean, "null"] }
+        hba1c_percent: { type: [number, "null"], minimum: 3, maximum: 18 }
+        lab_date: { type: [string, "null"], format: date }
+        reading_context_issue: { type: [boolean, "null"] }
+        reading_source:
+          type: [string, "null"]
+          enum: [laboratory, meter, null]
+        classic_symptoms:
+          type: array
+          items: { type: string, enum: [urination, thirst, weight_loss, hunger] }
+        supporting_symptoms:
+          type: array
+          items: { type: string, enum: [fatigue, blurred_vision, slow_healing, tingling, infections] }
+        sudden_onset: { type: [boolean, "null"] }
+        has_diabetes_range_ogtt: { type: [boolean, "null"] }
+    ScreeningResult:
+      type: object
+      required: [kind, engine_version, source]
+      properties:
+        kind: { type: string, enum: [result, alert, monitoring, referral] }
+        alert_type: { type: [string, "null"], enum: [emergency, hypoglycemia, severe_hyperglycemia, null] }
+        referral_type: { type: [string, "null"], enum: [pregnancy, null] }
+        score: { type: [number, "null"] }
+        tier: { type: [string, "null"], enum: [Low, Moderate, High, "Very High", null] }
+        confidence: { type: [string, "null"], enum: [High, Medium, Low, null] }
+        reasons:
+          type: array
+          items: { type: string }
+        next_step_key: { type: [string, "null"] }
+        engine_version: { type: string }
+        source: { type: string, enum: [server, device] }
+    ScreeningRecord:
+      type: object
+      required: [reference_id, result, created_at]
+      properties:
+        reference_id: { type: string }
+        result: { $ref: "#/components/schemas/ScreeningResult" }
+        created_at: { type: string, format: date-time }
+    OgttTest:
+      type: object
+      required: [reference_id, status, late, meter_sourced, engine_version]
+      properties:
+        reference_id: { type: string }
+        status: { type: string, enum: [eligible, baseline_logged, drinking, waiting, completed, stopped, abandoned] }
+        baseline_mgdl: { type: [number, "null"] }
+        second_mgdl: { type: [number, "null"] }
+        drink_started_at: { type: [string, "null"], format: date-time }
+        due_at: { type: [string, "null"], format: date-time }
+        late: { type: boolean }
+        meter_sourced: { type: boolean }
+        overall_category: { type: [string, "null"], enum: [normal, prediabetes, diabetes, null] }
+        stop_alert_type: { type: [string, "null"], enum: [hypoglycemia, severe_hyperglycemia, null] }
+        abandon_reason: { type: [string, "null"] }
+        engine_version: { type: string }
+    GlucoseLog:
+      type: object
+      required: [id, value_mgdl, original_value, original_unit, context, logged_at, flagged]
+      properties:
+        id: { type: integer }
+        value_mgdl: { type: number }
+        original_value: { type: number }
+        original_unit: { $ref: "#/components/schemas/GlucoseUnitEnum" }
+        context: { type: string, enum: [fasting, after_meal, random, bedtime] }
+        logged_at: { type: string, format: date-time }
+        flagged: { type: string, enum: [normal, low, high, very_high] }
+    RuleSetPayload:
+      type: object
+      required: [version, weights, tiers, alerts, ogtt]
+      properties:
+        version: { type: string }
+        weights: { type: object }
+        tiers: { type: array }
+        alerts: { type: object }
+        ogtt: { type: object }

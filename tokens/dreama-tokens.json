@@ -1,0 +1,86 @@
+{
+  "$schema": "dreama-tokens-v1",
+  "source": "Stitch project 10849387239106131093 (Dreama Clinical Design System) + WCAG 1.4.11 & Hausa additions",
+  "colors": {
+    "ink": "#12233A",
+    "onInk": "#FFFFFF",
+    "paper": "#F6F7F9",
+    "surface": "#FFFFFF",
+    "surfaceSubtle": "#F0F2F5",
+    "onSurface": "#12233A",
+    "duskIndigo": "#3B3FBF",
+    "onDuskIndigo": "#FFFFFF",
+    "duskIndigoHover": "#2F32B4",
+    "duskIndigoTint": "#F1EFFF",
+    "line": "#D9DDE5",
+    "borderControl": "#7B8597",
+    "mutedText": "#5B6677",
+    "riskLow": "#1F7A4D",
+    "onRiskLow": "#FFFFFF",
+    "riskLowTint": "#E8F5EE",
+    "riskModerate": "#E0A800",
+    "onRiskModerate": "#12233A",
+    "riskModerateTint": "#FDF6DC",
+    "riskHigh": "#C2410C",
+    "onRiskHigh": "#FFFFFF",
+    "riskHighTint": "#FCECE4",
+    "riskVeryHigh": "#9F1239",
+    "onRiskVeryHigh": "#FFFFFF",
+    "riskVeryHighTint": "#F9E6EC",
+    "emergencyAlert": "#B3261E",
+    "onEmergencyAlert": "#FFFFFF",
+    "emergencyAlertTint": "#FCEAE9"
+  },
+  "typography": {
+    "fontHeading": "Fraunces",
+    "fontBody": "Source Sans 3",
+    "icons": "Material Symbols Sharp",
+    "scale": {
+      "displayLg": { "family": "Fraunces", "size": 40, "weight": 600, "lineHeight": 48, "letterSpacing": -0.5 },
+      "displayLgMobile": { "family": "Fraunces", "size": 32, "weight": 600, "lineHeight": 38, "letterSpacing": -0.25 },
+      "metricLg": { "family": "Fraunces", "size": 40, "weight": 600, "lineHeight": 44, "letterSpacing": -0.5 },
+      "metricLgMobile": { "family": "Fraunces", "size": 32, "weight": 600, "lineHeight": 36, "letterSpacing": -0.25 },
+      "headlineLg": { "family": "Fraunces", "size": 32, "weight": 600, "lineHeight": 38, "letterSpacing": -0.25 },
+      "headlineMd": { "family": "Fraunces", "size": 24, "weight": 600, "lineHeight": 30, "letterSpacing": -0.15 },
+      "headlineSm": { "family": "Fraunces", "size": 20, "weight": 600, "lineHeight": 26, "letterSpacing": 0 },
+      "titleMd": { "family": "Source Sans 3", "size": 18, "weight": 600, "lineHeight": 24, "letterSpacing": 0 },
+      "bodyLg": { "family": "Source Sans 3", "size": 18, "weight": 400, "lineHeight": 27, "letterSpacing": 0 },
+      "bodyMd": { "family": "Source Sans 3", "size": 16, "weight": 400, "lineHeight": 24, "letterSpacing": 0 },
+      "labelLg": { "family": "Source Sans 3", "size": 16, "weight": 600, "lineHeight": 24, "letterSpacing": 0 },
+      "labelMd": { "family": "Source Sans 3", "size": 14, "weight": 600, "lineHeight": 20, "letterSpacing": 0 }
+    }
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 20,
+    "2xl": 24,
+    "3xl": 32,
+    "4xl": 48
+  },
+  "radius": {
+    "none": 0,
+    "sm": 4,
+    "default": 4,
+    "md": 6,
+    "lg": 8
+  },
+  "touchTarget": {
+    "mobileMinPx": 48,
+    "webMinPx": 40
+  },
+  "motion": {
+    "stateChangeMs": 120,
+    "surfaceEnterMs": 200,
+    "surfaceExitMs": 150
+  },
+  "riskTierIcons": {
+    "Low": "check_circle",
+    "Moderate": "info",
+    "High": "warning",
+    "Very High": "priority_high",
+    "Emergency": "emergency"
+  }
+}

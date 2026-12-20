@@ -1,0 +1,87 @@
+{
+  "suite": "ogtt",
+  "rules": "drid-2.0.0",
+  "cases": [
+    {
+      "name": "ogtt_normal_and_normal",
+      "fasting_mgdl": 99.0,
+      "two_hour_mgdl": 139.0,
+      "elapsed_minutes": 120,
+      "baseline_source": "laboratory",
+      "second_source": "laboratory",
+      "expect": { "fasting": "normal", "two_hour": "normal", "overall": "normal", "late": false, "indicative_only": false, "baseline_stop": null }
+    },
+    {
+      "name": "ogtt_prediabetes_fasting_normal_2h",
+      "fasting_mgdl": 100.0,
+      "two_hour_mgdl": 135.0,
+      "elapsed_minutes": 125,
+      "baseline_source": "laboratory",
+      "second_source": "laboratory",
+      "expect": { "fasting": "prediabetes", "two_hour": "normal", "overall": "prediabetes", "late": false, "indicative_only": false, "baseline_stop": null }
+    },
+    {
+      "name": "ogtt_normal_fasting_prediabetes_2h",
+      "fasting_mgdl": 92.0,
+      "two_hour_mgdl": 140.0,
+      "elapsed_minutes": 130,
+      "baseline_source": "laboratory",
+      "second_source": "laboratory",
+      "expect": { "fasting": "normal", "two_hour": "prediabetes", "overall": "prediabetes", "late": false, "indicative_only": false, "baseline_stop": null }
+    },
+    {
+      "name": "ogtt_normal_and_diabetes_worst_wins",
+      "fasting_mgdl": 95.0,
+      "two_hour_mgdl": 200.0,
+      "elapsed_minutes": 120,
+      "baseline_source": "laboratory",
+      "second_source": "laboratory",
+      "expect": { "fasting": "normal", "two_hour": "diabetes", "overall": "diabetes", "late": false, "indicative_only": false, "baseline_stop": null }
+    },
+    {
+      "name": "ogtt_diabetes_fasting_boundary_126",
+      "fasting_mgdl": 126.0,
+      "two_hour_mgdl": 130.0,
+      "elapsed_minutes": 120,
+      "baseline_source": "laboratory",
+      "second_source": "laboratory",
+      "expect": { "fasting": "diabetes", "two_hour": "normal", "overall": "diabetes", "late": false, "indicative_only": false, "baseline_stop": null }
+    },
+    {
+      "name": "ogtt_late_second_reading_131_min",
+      "fasting_mgdl": 98.0,
+      "two_hour_mgdl": 165.0,
+      "elapsed_minutes": 131,
+      "baseline_source": "laboratory",
+      "second_source": "laboratory",
+      "expect": { "fasting": "normal", "two_hour": "prediabetes", "overall": "prediabetes", "late": true, "indicative_only": false, "baseline_stop": null }
+    },
+    {
+      "name": "ogtt_meter_sourced_indicative_only",
+      "fasting_mgdl": 110.0,
+      "two_hour_mgdl": 170.0,
+      "elapsed_minutes": 120,
+      "baseline_source": "meter",
+      "second_source": "meter",
+      "expect": { "fasting": "prediabetes", "two_hour": "prediabetes", "overall": "prediabetes", "late": false, "indicative_only": true, "baseline_stop": null }
+    },
+    {
+      "name": "ogtt_baseline_65_stops_hypoglycemia",
+      "fasting_mgdl": 65.0,
+      "two_hour_mgdl": null,
+      "elapsed_minutes": null,
+      "baseline_source": "laboratory",
+      "second_source": null,
+      "expect": { "fasting": "normal", "two_hour": null, "overall": null, "late": false, "indicative_only": false, "baseline_stop": "hypoglycemia" }
+    },
+    {
+      "name": "ogtt_baseline_260_stops_severe_hyperglycemia",
+      "fasting_mgdl": 260.0,
+      "two_hour_mgdl": null,
+      "elapsed_minutes": null,
+      "baseline_source": "laboratory",
+      "second_source": null,
+      "expect": { "fasting": "diabetes", "two_hour": null, "overall": null, "late": false, "indicative_only": false, "baseline_stop": "severe_hyperglycemia" }
+    }
+  ]
+}

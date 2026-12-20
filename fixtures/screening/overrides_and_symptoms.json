@@ -1,0 +1,116 @@
+{
+  "suite": "screening_overrides_symptoms_and_new_questions",
+  "rules": "drid-2.0.0",
+  "today": "2027-01-15",
+  "cases": [
+    {
+      "name": "prior_high_glucose_yes_scores_100",
+      "input": { "diagnosed": false, "emergency_symptoms": false, "prior_high_glucose": "yes" },
+      "expect": { "kind": "result", "score": 100.0, "tier": "Very High", "confidence": "Low", "reasons_include": ["prior_high_glucose"] }
+    },
+    {
+      "name": "prior_high_glucose_no_scores_0",
+      "input": { "diagnosed": false, "emergency_symptoms": false, "prior_high_glucose": "no" },
+      "expect": { "kind": "result", "score": 0.0, "tier": "Low", "confidence": "Low" }
+    },
+    {
+      "name": "prior_high_glucose_not_sure_is_excluded",
+      "input": { "diagnosed": false, "emergency_symptoms": false, "prior_high_glucose": "not_sure" },
+      "expect": { "kind": "result", "score": null, "tier": "Low", "confidence": "Low" }
+    },
+    {
+      "name": "fasting_130_overrides_to_high",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "glucose_value": 130, "glucose_unit": "mgdl", "fasted_8h": true,
+        "lab_date": "2027-01-10", "reading_source": "laboratory", "reading_context_issue": false
+      },
+      "expect": { "kind": "result", "tier": "High", "confidence": "High", "reasons_include": ["diagnostic_range"] }
+    },
+    {
+      "name": "hba1c_6_6_overrides_to_high",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "hba1c_percent": 6.6, "lab_date": "2027-01-10",
+        "reading_source": "laboratory", "reading_context_issue": false
+      },
+      "expect": { "kind": "result", "tier": "High", "confidence": "High", "reasons_include": ["diagnostic_range"] }
+    },
+    {
+      "name": "uncertain_fasting_130_does_not_override",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "glucose_value": 130, "glucose_unit": "mgdl", "fasted_8h": true,
+        "lab_date": "2027-01-10", "reading_source": "meter", "reading_context_issue": true
+      },
+      "expect": { "kind": "result", "tier": "Low", "confidence": "Low", "reasons_exclude": ["diagnostic_range"] }
+    },
+    {
+      "name": "diabetes_range_ogtt_overrides_to_high",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "has_diabetes_range_ogtt": true,
+        "lab_date": "2027-01-10", "reading_context_issue": false
+      },
+      "expect": { "kind": "result", "tier": "High", "reasons_include": ["diagnostic_range"] }
+    },
+    {
+      "name": "hunger_plus_thirst_counts_as_two_classic_symptoms",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "classic_symptoms": ["hunger", "thirst"],
+        "supporting_symptoms": [],
+        "sudden_onset": false
+      },
+      "expect": { "kind": "result", "tier": "High", "reasons_include": ["classic_symptoms"], "reasons_exclude": ["sudden_onset"] }
+    },
+    {
+      "name": "sudden_onset_with_two_classic_gives_very_high",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "classic_symptoms": ["urination", "thirst"],
+        "supporting_symptoms": [],
+        "sudden_onset": true
+      },
+      "expect": { "kind": "result", "tier": "Very High", "next_step_key": "see_doctor_24_48h", "reasons_include": ["classic_symptoms", "sudden_onset"] }
+    },
+    {
+      "name": "sudden_onset_with_one_classic_does_not_trigger_very_high",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "classic_symptoms": ["thirst"],
+        "supporting_symptoms": [],
+        "sudden_onset": true
+      },
+      "expect": { "kind": "result", "tier": "Moderate", "reasons_include": ["symptoms"], "reasons_exclude": ["sudden_onset"] }
+    },
+    {
+      "name": "two_supporting_symptoms_add_one_tier",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "classic_symptoms": [],
+        "supporting_symptoms": ["fatigue", "blurred_vision"]
+      },
+      "expect": { "kind": "result", "tier": "Moderate", "reasons_include": ["symptoms"] }
+    },
+    {
+      "name": "cardio_history_does_not_change_score_or_tier",
+      "input": {
+        "diagnosed": false, "emergency_symptoms": false,
+        "prior_high_glucose": "no",
+        "cardio_history": "yes",
+        "classic_symptoms": [],
+        "supporting_symptoms": []
+      },
+      "expect": { "kind": "result", "score": 0.0, "tier": "Low", "confidence": "Low" }
+    }
+  ]
+}

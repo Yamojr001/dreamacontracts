@@ -1,0 +1,84 @@
+{
+  "version": "drid-2.0.0",
+  "status": "pending_subscore_spec",
+  "max_cache_age_days": 30,
+  "weights": {
+    "glucose": 35,
+    "body": 15,
+    "family": 15,
+    "age": 10,
+    "bp": 10,
+    "activity": 8,
+    "female_hx": 7,
+    "prior_high_glucose": 10
+  },
+  "tiers": [
+    { "tier": 0, "max": 25.0, "name": "Low", "next_step_key": "screen_again_12m" },
+    { "tier": 1, "max": 50.0, "name": "Moderate", "next_step_key": "clinic_check_next_visit" },
+    { "tier": 2, "max": 75.0, "name": "High", "next_step_key": "see_doctor_1_2w" },
+    { "tier": 3, "max": 100.0, "name": "Very High", "next_step_key": "see_doctor_24_48h" }
+  ],
+  "alerts": {
+    "low_mgdl": 70.0,
+    "high_mgdl": 250.0
+  },
+  "plausibility": {
+    "min_mgdl": 20.0,
+    "max_mgdl": 600.0,
+    "mmol_to_mgdl_factor": 18.0,
+    "detect_mmol_below": 20.0,
+    "detect_ambiguous_below": 40.0
+  },
+  "diagnostic_override": {
+    "fasting_glucose_mgdl": 126.0,
+    "hba1c_percent": 6.5,
+    "ogtt_category": "diabetes",
+    "min_tier": 2
+  },
+  "ogtt": {
+    "fasting": [100.0, 126.0],
+    "two_hour": [140.0, 200.0],
+    "late_minutes": 10,
+    "fasting_hours_min": 8,
+    "fasting_hours_max": 14,
+    "baseline_stop_low_mgdl": 70.0,
+    "baseline_stop_high_mgdl": 250.0
+  },
+  "waist_cm": {
+    "male": 94.0,
+    "female": 80.0
+  },
+  "lab_max_age_days": 90,
+  "confidence": {
+    "medium_min_answered_items": 5
+  },
+  "classic_symptoms": ["urination", "thirst", "weight_loss", "hunger"],
+  "supporting_symptoms": ["fatigue", "blurred_vision", "slow_healing", "tingling", "infections"],
+  "sudden_onset": {
+    "min_classic": 2,
+    "tier": 3,
+    "next_step_key": "see_doctor_24_48h",
+    "provisional": true
+  },
+  "collect_only": ["cardio_history", "state", "lga"],
+  "subscores": {
+    "prior_high_glucose": {
+      "type": "enum",
+      "map": {
+        "yes": 1.0,
+        "no": 0.0,
+        "not_sure": null
+      },
+      "reason_key": "prior_high_glucose",
+      "reason_threshold": 0.5,
+      "provisional": true
+    },
+    "glucose": { "status": "PENDING_DRID_V2_SPEC" },
+    "body": { "status": "PENDING_DRID_V2_SPEC" },
+    "family": { "status": "PENDING_DRID_V2_SPEC" },
+    "age": { "status": "PENDING_DRID_V2_SPEC" },
+    "bp": { "status": "PENDING_DRID_V2_SPEC" },
+    "activity": { "status": "PENDING_DRID_V2_SPEC" },
+    "female_hx": { "status": "PENDING_DRID_V2_SPEC" }
+  }
+}

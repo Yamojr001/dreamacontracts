@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "Dreama",
+    "disclaimer": "This is a screening aid and does not diagnose diabetes.",
+    "ogtt_disclaimer": "This is a screening record and does not replace a clinical diagnosis.",
+    "provisional_banner": "Estimated, will be checked when you are online.",
+    "sync_changed_notice": "Your screening result was updated after syncing with Dreama."
+  },
+  "tiers": {
+    "Low": "Low risk",
+    "Moderate": "Moderate risk",
+    "High": "High risk",
+    "Very High": "Very high risk"
+  },
+  "confidence": {
+    "High": "High confidence",
+    "Medium": "Medium confidence",
+    "Low": "Low confidence"
+  },
+  "next_steps": {
+    "screen_again_12m": "Screen again in 12 months, or sooner if you notice increased thirst, passing urine often, or unexplained tiredness.",
+    "clinic_check_next_visit": "Ask a nurse or doctor for a fasting blood sugar check or OGTT at your next clinic visit, and repeat screening in 6 months.",
+    "see_doctor_1_2w": "See a doctor within 1 to 2 weeks for an HbA1c or fasting blood glucose test.",
+    "see_doctor_24_48h": "See a doctor within 24 to 48 hours for a fasting blood glucose or HbA1c test. Do not wait for symptoms to worsen.",
+    "speak_to_clinic_pregnancy": "Standard diabetes risk scores are not designed for pregnancy. Speak with your antenatal clinic about a pregnancy blood sugar check."
+  },
+  "reasons": {
+    "high_glucose": "Elevated blood sugar reading",
+    "high_bmi": "Body weight and waist measurement",
+    "family_history": "Family history of diabetes",
+    "age": "Age risk factor",
+    "high_bp": "Elevated blood pressure or blood pressure medicine",
+    "low_activity": "Low weekly physical activity",
+    "female_history": "History of diabetes in pregnancy, a baby over 4 kg, or PCOS",
+    "prior_high_glucose": "Previous high or borderline blood sugar",
+    "diagnostic_range": "Blood sugar or HbA1c in the diabetes range",
+    "classic_symptoms": "Two or more key diabetes symptoms",
+    "sudden_onset": "Symptoms started suddenly over the last few weeks",
+    "symptoms": "Reported symptoms raised your risk level"
+  },
+  "alerts": {
+    "emergency_title": "Get medical help now.",
+    "emergency_body": "Your answers can be signs of a serious problem. Go to the nearest hospital.",
+    "hypoglycemia_title": "Take fast sugar now.",
+    "hypoglycemia_body": "Your blood sugar is too low. Take 3 to 4 glucose tablets, half a glass of sweet juice, or 1 tablespoon of honey, then recheck in 15 minutes.",
+    "severe_hyperglycemia_title": "Get medical help today.",
+    "severe_hyperglycemia_body": "Your blood sugar is dangerously high. Drink water if you can and go to the nearest clinic or hospital.",
+    "call_emergency": "Call emergency services (112)",
+    "find_hospital": "Find the nearest hospital"
+  },
+  "ogtt": {
+    "fasting_prep": "Fast for 8 to 14 hours before your first reading (water is fine).",
+    "indicative_only": "Indicative only. Confirm in a laboratory.",
+    "late_note": "Your second reading was taken more than 10 minutes after the 2-hour mark, so this result may be less reliable.",
+    "categories": {
+      "normal": "Normal",
+      "prediabetes": "Prediabetes range",
+      "diabetes": "Diabetes range"
+    }
+  }
+}

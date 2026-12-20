@@ -1,0 +1,18 @@
+{
+  "suite": "glucose_units",
+  "rules": "drid-2.0.0",
+  "cases": [
+    { "name": "mmol_5_5_normal", "value": 5.5, "expect_detect": "mmol", "unit": "mmol", "expect_mgdl": 99.0, "expect_plausible": true },
+    { "name": "mmol_7_0_equals_126", "value": 7.0, "expect_detect": "mmol", "unit": "mmol", "expect_mgdl": 126.0, "expect_plausible": true },
+    { "name": "mgdl_99_normal", "value": 99.0, "expect_detect": "mgdl", "unit": "mgdl", "expect_mgdl": 99.0, "expect_plausible": true },
+    { "name": "ambiguous_25_as_mgdl", "value": 25.0, "expect_detect": "ambiguous", "unit": "mgdl", "expect_mgdl": 25.0, "expect_plausible": true },
+    { "name": "ambiguous_25_as_mmol", "value": 25.0, "expect_detect": "ambiguous", "unit": "mmol", "expect_mgdl": 450.0, "expect_plausible": true },
+    { "name": "ambiguous_upper_39_9", "value": 39.9, "expect_detect": "ambiguous", "unit": "mgdl", "expect_mgdl": 39.9, "expect_plausible": true },
+    { "name": "mgdl_lower_boundary_40", "value": 40.0, "expect_detect": "mgdl", "unit": "mgdl", "expect_mgdl": 40.0, "expect_plausible": true },
+    { "name": "plausible_min_20_mgdl", "value": 20.0, "expect_detect": "ambiguous", "unit": "mgdl", "expect_mgdl": 20.0, "expect_plausible": true },
+    { "name": "implausible_below_20_mgdl_from_mmol_1", "value": 1.0, "expect_detect": "mmol", "unit": "mmol", "expect_mgdl": 18.0, "expect_plausible": false },
+    { "name": "plausible_max_600_mgdl", "value": 600.0, "expect_detect": "mgdl", "unit": "mgdl", "expect_mgdl": 600.0, "expect_plausible": true },
+    { "name": "implausible_above_600_mgdl", "value": 601.0, "expect_detect": "mgdl", "unit": "mgdl", "expect_mgdl": 601.0, "expect_plausible": false },
+    { "name": "implausible_mmol_34_exceeds_600", "value": 34.0, "expect_detect": "ambiguous", "unit": "mmol", "expect_mgdl": 612.0, "expect_plausible": false }
+  ]
+}
