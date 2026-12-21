@@ -654,15 +654,15 @@ components:
           type: array
           items: { type: string, enum: [fatigue, blurred_vision, slow_healing, tingling, infections] }
         sudden_onset: { type: [boolean, "null"] }
-        has_diabetes_range_ogtt: { type: [boolean, "null"] }
+        ogtt_overall: { type: [string, "null"], enum: [normal, prediabetes, diabetes, null] }
     ScreeningResult:
       type: object
       required: [kind, engine_version, source]
       properties:
         kind: { type: string, enum: [result, alert, monitoring, referral] }
         alert_type: { type: [string, "null"], enum: [emergency, hypoglycemia, severe_hyperglycemia, null] }
-        referral_type: { type: [string, "null"], enum: [pregnancy, null] }
-        score: { type: [number, "null"] }
+        reason: { type: [string, "null"], enum: [pregnancy, null] }
+        score: { type: [integer, "null"], minimum: 0, maximum: 100 }
         tier: { type: [string, "null"], enum: [Low, Moderate, High, "Very High", null] }
         confidence: { type: [string, "null"], enum: [High, Medium, Low, null] }
         reasons:

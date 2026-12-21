@@ -1,6 +1,7 @@
 {
   "version": "drid-2.0.0",
-  "status": "pending_subscore_spec",
+  "status": "locked_v2_0_0",
+  "scoring_arithmetic": "integer_s10_round_half_up",
   "max_cache_age_days": 30,
   "weights": {
     "glucose": 35,
@@ -13,44 +14,47 @@
     "prior_high_glucose": 10
   },
   "tiers": [
-    { "tier": 0, "max": 25.0, "name": "Low", "next_step_key": "screen_again_12m" },
-    { "tier": 1, "max": 50.0, "name": "Moderate", "next_step_key": "clinic_check_next_visit" },
-    { "tier": 2, "max": 75.0, "name": "High", "next_step_key": "see_doctor_1_2w" },
-    { "tier": 3, "max": 100.0, "name": "Very High", "next_step_key": "see_doctor_24_48h" }
+    { "tier": 0, "max": 25, "name": "Low", "next_step_key": "screen_again_12m" },
+    { "tier": 1, "max": 50, "name": "Moderate", "next_step_key": "clinic_check_next_visit" },
+    { "tier": 2, "max": 75, "name": "High", "next_step_key": "see_doctor_1_2w" },
+    { "tier": 3, "max": 100, "name": "Very High", "next_step_key": "see_doctor_24_48h" }
   ],
   "alerts": {
-    "low_mgdl": 70.0,
-    "high_mgdl": 250.0
+    "low_mgdl": 70,
+    "high_mgdl": 250
   },
   "plausibility": {
-    "min_mgdl": 20.0,
-    "max_mgdl": 600.0,
-    "mmol_to_mgdl_factor": 18.0,
-    "detect_mmol_below": 20.0,
-    "detect_ambiguous_below": 40.0
+    "min_mgdl": 20,
+    "max_mgdl": 600,
+    "mmol_to_mgdl_factor": 18,
+    "detect_mmol_below": 20,
+    "detect_ambiguous_below": 40
   },
   "diagnostic_override": {
-    "fasting_glucose_mgdl": 126.0,
-    "hba1c_percent": 6.5,
-    "ogtt_category": "diabetes",
+    "fasting_glucose_mgdl": 126,
+    "hba1c_tenths": 65,
+    "ogtt_overall": "diabetes",
     "min_tier": 2
   },
   "ogtt": {
-    "fasting": [100.0, 126.0],
-    "two_hour": [140.0, 200.0],
+    "fasting": [100, 126],
+    "two_hour": [140, 200],
+    "late_after_minutes": 130,
     "late_minutes": 10,
     "fasting_hours_min": 8,
     "fasting_hours_max": 14,
-    "baseline_stop_low_mgdl": 70.0,
-    "baseline_stop_high_mgdl": 250.0
+    "baseline_stop_low_mgdl": 70,
+    "baseline_stop_high_mgdl": 250
   },
   "waist_cm": {
-    "male": 94.0,
-    "female": 80.0
+    "male": 94,
+    "female": 80
   },
   "lab_max_age_days": 90,
   "confidence": {
-    "medium_min_answered_items": 5
+    "high_min_answered": 5,
+    "medium_min_answered": 5,
+    "medium_with_lab_min_answered": 3
   },
   "classic_symptoms": ["urination", "thirst", "weight_loss", "hunger"],
   "supporting_symptoms": ["fatigue", "blurred_vision", "slow_healing", "tingling", "infections"],
@@ -61,24 +65,66 @@
     "provisional": true
   },
   "collect_only": ["cardio_history", "state", "lga"],
-  "subscores": {
-    "prior_high_glucose": {
-      "type": "enum",
-      "map": {
-        "yes": 1.0,
-        "no": 0.0,
-        "not_sure": null
-      },
-      "reason_key": "prior_high_glucose",
-      "reason_threshold": 0.5,
-      "provisional": true
+  "subscores_s10": {
+    "glucose": {
+      "fasting_mgdl": [
+        { "lt": 100, "s10": 0 },
+        { "lt": 126, "s10": 5 },
+        { "gte": 126, "s10": 10 }
+      ],
+      "hba1c_tenths": [
+        { "lt": 57, "s10": 0 },
+        { "lt": 65, "s10": 5 },
+        { "gte": 65, "s10": 10 }
+      ]
     },
-    "glucose": { "status": "PENDING_DRID_V2_SPEC" },
-    "body": { "status": "PENDING_DRID_V2_SPEC" },
-    "family": { "status": "PENDING_DRID_V2_SPEC" },
-    "age": { "status": "PENDING_DRID_V2_SPEC" },
-    "bp": { "status": "PENDING_DRID_V2_SPEC" },
-    "activity": { "status": "PENDING_DRID_V2_SPEC" },
-    "female_hx": { "status": "PENDING_DRID_V2_SPEC" }
+    "body": {
+      "bmi_tenths": [
+        { "lt": 250, "s10": 0 },
+        { "lt": 300, "s10": 5 },
+        { "gte": 300, "s10": 10 }
+      ],
+      "waist_cm": {
+        "male_gte": 94,
+        "female_gte": 80,
+        "high_s10": 10,
+        "low_s10": 0
+      }
+    },
+    "family": {
+      "parent_or_sibling": 10,
+      "other_relative": 5,
+      "none": 0,
+      "unknown": null
+    },
+    "age": [
+      { "lt": 35, "s10": 0 },
+      { "lt": 45, "s10": 3 },
+      { "lt": 65, "s10": 7 },
+      { "gte": 65, "s10": 10 }
+    ],
+    "bp": {
+      "on_medication_s10": 10,
+      "high_systolic_gte": 130,
+      "high_diastolic_gte": 80,
+      "high_s10": 10,
+      "elevated_systolic_gte": 120,
+      "elevated_s10": 3,
+      "normal_s10": 0
+    },
+    "activity": {
+      "under_60": 10,
+      "60_to_149": 5,
+      "150_plus": 0
+    },
+    "female_hx": {
+      "yes": 10,
+      "no": 0
+    },
+    "prior_high_glucose": {
+      "yes": 10,
+      "no": 0,
+      "not_sure": null
+    }
   }
 }

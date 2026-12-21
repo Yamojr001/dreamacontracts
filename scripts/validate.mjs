@@ -24,28 +24,28 @@ for (const ep of ['/auth/request-otp:', '/consents:', '/rules/current:', '/scree
   assert(oas.includes(ep), `openapi.yaml contains endpoint ${ep}`);
 }
 
-// 2. Rules schema
+// 2. Locked DRID v2.0.0 rules schema
 const rules = readJson('rules/drid-2.0.0.json');
 assert(rules.version === 'drid-2.0.0', 'rules version is drid-2.0.0');
+assert(rules.status === 'locked_v2_0_0', 'rules status is locked_v2_0_0');
+assert(rules.scoring_arithmetic === 'integer_s10_round_half_up', 'rules specifies integer_s10_round_half_up');
 assert(rules.ogtt.fasting_hours_min === 8 && rules.ogtt.fasting_hours_max === 14, 'OGTT fasting window is 8 to 14 hours');
 assert(rules.plausibility.min_mgdl === 20 && rules.plausibility.max_mgdl === 600, 'Glucose plausibility is 20..600 mg/dL');
-assert(rules.weights.prior_high_glucose === 10, 'prior_high_glucose provisional weight is 10');
-assert(Array.isArray(rules.collect_only) && rules.collect_only.includes('cardio_history') && rules.collect_only.includes('state') && rules.collect_only.includes('lga'), 'collect_only contains cardio_history, state, lga');
+assert(rules.weights.prior_high_glucose === 10, 'prior_high_glucose weight is 10');
+assert(rules.subscores_s10 && rules.subscores_s10.bp.high_diastolic_gte === 80, 'locked subscores_s10 present');
 
-// 3. Fixtures
-const fixtureFiles = [
-  'fixtures/units/glucose_units.json',
-  'fixtures/ogtt/ogtt_cases.json',
-  'fixtures/screening/gates_and_alerts.json',
-  'fixtures/screening/overrides_and_symptoms.json',
-];
-let totalCases = 0;
-for (const file of fixtureFiles) {
-  const f = readJson(file);
-  assert(Array.isArray(f.cases) && f.cases.length > 0, `${file} has ${f.cases.length} cases`);
-  totalCases += f.cases.length;
-}
-assert(totalCases >= 30, `Total active golden fixture cases (${totalCases}) >= 30`);
+// 3. Locked golden fixture contract
+const golden = readJson('fixtures/drid-golden-fixtures.json');
+const totalCases =
+  golden.screening_cases.length +
+  golden.ogtt_cases.length +
+  golden.unit_detect_cases.length +
+  golden.convert_cases.length +
+  golden.plausible_cases.length +
+  golden.bmi_cases.length;
+assert(golden.screening_cases.length === 117, `screening_cases count is ${golden.screening_cases.length}`);
+assert(golden.ogtt_cases.length === 22, `ogtt_cases count is ${golden.ogtt_cases.length}`);
+assert(totalCases === 184, `Total locked golden fixture cases (${totalCases}) == 184`);
 
 // 4. EN / HA i18n key parity + Hausa hooked glyphs
 const en = readJson('i18n/en.json');
@@ -74,4 +74,4 @@ if (failures > 0) {
   console.error(`\nContract validation failed with ${failures} error(s).`);
   process.exit(1);
 }
-console.log(`\nAll dreama-contracts checks passed (${totalCases} active golden cases).`);
+console.log(`\nAll dreama-contracts checks passed (${totalCases} locked golden cases).`);
