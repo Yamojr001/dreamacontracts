@@ -13,16 +13,16 @@ paths:
     post:
       operationId: requestOtp
       tags: [Auth]
-      summary: Request a 6-digit login/signup OTP via SMS or email
+      summary: Request a 6-digit login/signup OTP via email
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              required: [email]
               properties:
-                phone: { type: string, example: "+2348031234567" }
-                email: { type: string, format: email }
+                email: { type: string, format: email, example: "amina@example.com" }
                 language: { $ref: "#/components/schemas/Language" }
       responses:
         "200":
@@ -39,18 +39,18 @@ paths:
     post:
       operationId: verifyOtp
       tags: [Auth]
-      summary: Verify 6-digit OTP and issue Sanctum bearer token
+      summary: Verify 6-digit email OTP and issue Sanctum bearer token
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [code]
+              required: [email, code]
               properties:
-                phone: { type: string }
                 email: { type: string, format: email }
                 code: { type: string, pattern: "^[0-9]{6}$" }
+                language: { $ref: "#/components/schemas/Language" }
       responses:
         "200":
           description: Authenticated
