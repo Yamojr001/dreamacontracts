@@ -20,7 +20,10 @@ function readJson(rel) {
 // 1. OpenAPI presence & version
 const oas = fs.readFileSync(path.join(root, 'openapi.yaml'), 'utf8');
 assert(oas.startsWith('openapi: 3.1.0'), 'openapi.yaml declares OpenAPI 3.1.0');
-for (const ep of ['/auth/request-otp:', '/consents:', '/rules/current:', '/screenings:', '/screenings/sync:', '/ogtt:', '/glucose-logs:', '/me/export:', '/admin/rules:']) {
+for (const ep of [
+  '/auth/request-otp:', '/consents:', '/rules/current:', '/screenings:', '/screenings/sync:', '/ogtt:', '/glucose-logs:', '/me/export:', '/admin/rules:',
+  '/change-events/pending:', '/life-events:', '/insights:', '/me/report:', '/shares:', '/doctor/redeem:', '/doctor/patients:', '/admin/changes/overview:',
+]) {
   assert(oas.includes(ep), `openapi.yaml contains endpoint ${ep}`);
 }
 
@@ -33,6 +36,17 @@ assert(rules.ogtt.fasting_hours_min === 8 && rules.ogtt.fasting_hours_max === 14
 assert(rules.plausibility.min_mgdl === 20 && rules.plausibility.max_mgdl === 600, 'Glucose plausibility is 20..600 mg/dL');
 assert(rules.weights.prior_high_glucose === 10, 'prior_high_glucose weight is 10');
 assert(rules.subscores_s10 && rules.subscores_s10.bp.high_diastolic_gte === 80, 'locked subscores_s10 present');
+assert(rules.change_triggers?.glucose?.min_abs_mgdl === 30 && rules.change_triggers?.glucose?.min_rel_percent === 20, 'change_triggers present in rules');
+assert(rules.checkin_limits?.cooldown_days === 14 && rules.checkin_limits?.max_per_90_days === 3, 'checkin_limits present in rules');
+assert(rules.pattern_rules?.min_events === 3 && rules.pattern_rules?.min_with_factor === 2, 'pattern_rules present in rules');
+assert(rules.small_cell_min === 10, 'small_cell_min == 10 present in rules');
+
+// 2b. Change Check-in golden fixtures
+const changeFixtures = readJson('fixtures/change-checkin-fixtures.json');
+assert(changeFixtures.detection_cases.length >= 16, `change-checkin detection_cases (${changeFixtures.detection_cases.length}) >= 16`);
+assert(changeFixtures.suppression_cases.length >= 9, `change-checkin suppression_cases (${changeFixtures.suppression_cases.length}) >= 9`);
+assert(changeFixtures.direction_label_cases.length >= 4, `change-checkin direction_label_cases (${changeFixtures.direction_label_cases.length}) >= 4`);
+assert(changeFixtures.pattern_cases.length >= 3, `change-checkin pattern_cases (${changeFixtures.pattern_cases.length}) >= 3`);
 
 // 3. Locked golden fixture contract
 const golden = readJson('fixtures/drid-golden-fixtures.json');

@@ -126,5 +126,24 @@
       "no": 0,
       "not_sure": null
     }
-  }
+  },
+  "change_triggers": {
+    "glucose": { "min_abs_mgdl": 30, "min_rel_percent": 20, "window_days": 30 },
+    "hba1c": { "min_points": 0.5, "min_gap_days": 56, "max_gap_days": 180 },
+    "weight": { "percent": 5, "percent_window_days": 30, "kg": 3, "kg_window_days": 14 },
+    "bmi_category": { "min_weight_percent": 2, "window_days": 90 },
+    "systolic": { "min_mmhg": 20, "window_days": 30 },
+    "tier": { "min_levels": 1, "window_days": 90 }
+  },
+  "checkin_limits": {
+    "cooldown_days": 14,
+    "max_per_90_days": 3,
+    "snooze_days": 3,
+    "skips_before_asking_to_turn_off": 2
+  },
+  "pattern_rules": {
+    "min_events": 3,
+    "min_with_factor": 2
+  },
+  "small_cell_min": 10
 }

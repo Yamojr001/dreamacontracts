@@ -575,6 +575,186 @@ paths:
       responses:
         "202": { description: De-identified report export queued }
 
+  /change-events/pending:
+    get:
+      operationId: getPendingChangeEvent
+      tags: [ChangeCheckin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Pending change check-in prompt or null }
+  /change-events/{id}/respond:
+    post:
+      operationId: respondChangeEvent
+      tags: [ChangeCheckin]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Survey answers saved with deterministic closing message }
+  /change-events/{id}/snooze:
+    post:
+      operationId: snoozeChangeEvent
+      tags: [ChangeCheckin]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Snoozed for 3 days (once) }
+  /change-events/{id}/dismiss:
+    post:
+      operationId: dismissChangeEvent
+      tags: [ChangeCheckin]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Skipped or check-ins turned off }
+
+  /life-events:
+    get:
+      operationId: listLifeEvents
+      tags: [ChangeCheckin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: User self-started life events }
+    post:
+      operationId: createLifeEvent
+      tags: [ChangeCheckin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Life event recorded }
+
+  /insights:
+    get:
+      operationId: getPatientInsights
+      tags: [ChangeCheckin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Timeline, change cards, and non-causal patterns }
+  /me/report:
+    get:
+      operationId: downloadPatientReport
+      tags: [ChangeCheckin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Patient PDF summary report }
+
+  /shares:
+    get:
+      operationId: listDoctorShares
+      tags: [DoctorShare]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Active and past patient doctor shares }
+    post:
+      operationId: createDoctorShare
+      tags: [DoctorShare]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Share created with one-time 6-digit code and link }
+  /shares/{id}:
+    delete:
+      operationId: revokeDoctorShare
+      tags: [DoctorShare]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Share revoked immediately }
+  /shares/{id}/activity:
+    get:
+      operationId: listShareActivity
+      tags: [DoctorShare]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: View and export audit log for this share }
+
+  /doctor/register:
+    post:
+      operationId: registerDoctor
+      tags: [DoctorPortal]
+      responses:
+        "201": { description: Doctor registration submitted pending verification }
+  /doctor/redeem:
+    post:
+      operationId: redeemShareCode
+      tags: [DoctorPortal]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Patient share code redeemed }
+  /doctor/patients:
+    get:
+      operationId: listDoctorPatients
+      tags: [DoctorPortal]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Active shared patients }
+  /doctor/patients/{id}/record:
+    get:
+      operationId: getDoctorPatientRecord
+      tags: [DoctorPortal]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Scoped read-only patient record }
+  /doctor/patients/{id}/export:
+    post:
+      operationId: exportDoctorPatientRecord
+      tags: [DoctorPortal]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Watermarked PDF or CSV export }
+
+  /admin/changes/overview:
+    get:
+      operationId: getAdminChangesOverview
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: De-identified aggregated change check-in overview }
+  /admin/changes/factors:
+    get:
+      operationId: getAdminChangesFactors
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Aggregated reported factors by signal direction }
+  /admin/changes/quality:
+    get:
+      operationId: getAdminChangesQuality
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Measurement quality and medication category counts }
+  /admin/changes/tuning:
+    get:
+      operationId: getAdminChangesTuning
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Read-only trigger threshold performance metrics }
+  /admin/doctors:
+    get:
+      operationId: listAdminDoctors
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Doctor verification queue }
+  /admin/doctors/{id}/verify:
+    post:
+      operationId: verifyDoctorAccount
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Doctor verified or suspended }
+
 components:
   securitySchemes:
     bearerAuth:

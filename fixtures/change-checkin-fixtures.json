@@ -1,0 +1,357 @@
+{
+  "meta": {
+    "spec": "Dreama Change Check-in v1 (Section 3, 4, 6, 10, 13)",
+    "engine_version": "drid-2.0.0",
+    "provisional": true
+  },
+  "detection_cases": [
+    {
+      "name": "glucose_98_to_128_triggers_rise",
+      "group": "detection_glucose",
+      "input": {
+        "fasting_glucose": {
+          "previous": { "value": 98, "unit": "mgdl", "date": "2027-03-02", "context": "fasting", "source": "meter" },
+          "current": { "value": 128, "unit": "mgdl", "date": "2027-03-21", "context": "fasting", "source": "meter" }
+        }
+      },
+      "expect": {
+        "triggered": true,
+        "signals": [
+          { "name": "fasting_glucose", "direction": "rise", "from_value": 98, "to_value": 128 }
+        ],
+        "label": "needs_attention"
+      }
+    },
+    {
+      "name": "glucose_98_to_127_below_30_mgdl_no_trigger",
+      "group": "detection_glucose",
+      "input": {
+        "fasting_glucose": {
+          "previous": { "value": 98, "unit": "mgdl", "date": "2027-03-02", "context": "fasting", "source": "meter" },
+          "current": { "value": 127, "unit": "mgdl", "date": "2027-03-21", "context": "fasting", "source": "meter" }
+        }
+      },
+      "expect": { "triggered": false, "signals": [] }
+    },
+    {
+      "name": "glucose_140_to_168_below_30_mgdl_no_trigger",
+      "group": "detection_glucose",
+      "input": {
+        "fasting_glucose": {
+          "previous": { "value": 140, "unit": "mgdl", "date": "2027-03-02", "context": "fasting", "source": "laboratory" },
+          "current": { "value": 168, "unit": "mgdl", "date": "2027-03-21", "context": "fasting", "source": "laboratory" }
+        }
+      },
+      "expect": { "triggered": false, "signals": [] }
+    },
+    {
+      "name": "glucose_150_to_180_exact_30_and_20_percent_triggers",
+      "group": "detection_glucose",
+      "input": {
+        "fasting_glucose": {
+          "previous": { "value": 150, "unit": "mgdl", "date": "2027-03-01", "context": "fasting", "source": "laboratory" },
+          "current": { "value": 180, "unit": "mgdl", "date": "2027-03-11", "context": "fasting", "source": "laboratory" }
+        }
+      },
+      "expect": {
+        "triggered": true,
+        "signals": [
+          { "name": "fasting_glucose", "direction": "rise", "from_value": 150, "to_value": 180 }
+        ],
+        "label": "needs_attention"
+      }
+    },
+    {
+      "name": "glucose_200_to_230_under_20_percent_no_trigger",
+      "group": "detection_glucose",
+      "input": {
+        "fasting_glucose": {
+          "previous": { "value": 200, "unit": "mgdl", "date": "2027-03-01", "context": "fasting", "source": "laboratory" },
+          "current": { "value": 230, "unit": "mgdl", "date": "2027-03-11", "context": "fasting", "source": "laboratory" }
+        }
+      },
+      "expect": { "triggered": false, "signals": [] }
+    },
+    {
+      "name": "glucose_different_reading_types_not_compared",
+      "group": "detection_glucose",
+      "input": {
+        "fasting_glucose": {
+          "previous": { "value": 95, "unit": "mgdl", "date": "2027-03-01", "context": "fasting", "source": "meter" },
+          "current": { "value": 165, "unit": "mgdl", "date": "2027-03-10", "context": "after_meal", "source": "meter" }
+        }
+      },
+      "expect": { "triggered": false, "signals": [] }
+    },
+    {
+      "name": "glucose_different_device_types_not_compared",
+      "group": "detection_glucose",
+      "input": {
+        "fasting_glucose": {
+          "previous": { "value": 95, "unit": "mgdl", "date": "2027-03-01", "context": "fasting", "source": "laboratory" },
+          "current": { "value": 145, "unit": "mgdl", "date": "2027-03-10", "context": "fasting", "source": "meter" }
+        }
+      },
+      "expect": { "triggered": false, "signals": [] }
+    },
+    {
+      "name": "hba1c_0_5_increase_at_56_days_triggers",
+      "group": "detection_hba1c",
+      "input": {
+        "hba1c": {
+          "previous": { "value": 6.0, "date": "2027-01-01" },
+          "current": { "value": 6.5, "date": "2027-02-26" }
+        }
+      },
+      "expect": {
+        "triggered": true,
+        "signals": [
+          { "name": "hba1c", "direction": "rise", "from_value": 6.0, "to_value": 6.5 }
+        ],
+        "label": "needs_attention"
+      }
+    },
+    {
+      "name": "hba1c_55_days_gap_too_short",
+      "group": "detection_hba1c",
+      "input": {
+        "hba1c": {
+          "previous": { "value": 6.0, "date": "2027-01-01" },
+          "current": { "value": 6.7, "date": "2027-02-25" }
+        }
+      },
+      "expect": { "triggered": false, "signals": [] }
+    },
+    {
+      "name": "weight_5_0_percent_in_30_days_triggers",
+      "group": "detection_weight",
+      "input": {
+        "weight": {
+          "previous": { "value": 80.0, "date": "2027-03-01" },
+          "current": { "value": 84.0, "date": "2027-03-31" }
+        }
+      },
+      "expect": {
+        "triggered": true,
+        "signals": [
+          { "name": "weight", "direction": "gain", "from_value": 80.0, "to_value": 84.0 }
+        ],
+        "label": "neutral"
+      }
+    },
+    {
+      "name": "weight_4_9_percent_in_30_days_no_trigger",
+      "group": "detection_weight",
+      "input": {
+        "weight": {
+          "previous": { "value": 80.0, "date": "2027-03-01" },
+          "current": { "value": 83.92, "date": "2027-03-31" }
+        }
+      },
+      "expect": { "triggered": false, "signals": [] }
+    },
+    {
+      "name": "weight_3kg_in_14_days_triggers",
+      "group": "detection_weight",
+      "input": {
+        "weight": {
+          "previous": { "value": 80.0, "date": "2027-03-01" },
+          "current": { "value": 77.0, "date": "2027-03-15" }
+        }
+      },
+      "expect": {
+        "triggered": true,
+        "signals": [
+          { "name": "weight", "direction": "loss", "from_value": 80.0, "to_value": 77.0 }
+        ],
+        "label": "neutral"
+      }
+    },
+    {
+      "name": "weight_3kg_in_15_days_under_5_percent_no_trigger",
+      "group": "detection_weight",
+      "input": {
+        "weight": {
+          "previous": { "value": 80.0, "date": "2027-03-01" },
+          "current": { "value": 77.0, "date": "2027-03-16" }
+        }
+      },
+      "expect": { "triggered": false, "signals": [] }
+    },
+    {
+      "name": "bmi_crosses_25_with_2_percent_weight_change_triggers",
+      "group": "detection_bmi",
+      "input": {
+        "bmi": {
+          "previous": { "bmi": 24.7, "weight_kg": 75.0, "date": "2027-01-10" },
+          "current": { "bmi": 25.3, "weight_kg": 76.8, "date": "2027-03-20" }
+        }
+      },
+      "expect": {
+        "triggered": true,
+        "signals": [
+          { "name": "bmi_category", "direction": "up", "from_value": 24.7, "to_value": 25.3 }
+        ],
+        "label": "needs_attention"
+      }
+    },
+    {
+      "name": "systolic_bp_20_mmhg_rise_within_30_days_triggers",
+      "group": "detection_bp",
+      "input": {
+        "systolic": {
+          "previous": { "value": 122, "date": "2027-03-01" },
+          "current": { "value": 142, "date": "2027-03-25" }
+        }
+      },
+      "expect": {
+        "triggered": true,
+        "signals": [
+          { "name": "systolic_bp", "direction": "rise", "from_value": 122, "to_value": 142 }
+        ],
+        "label": "needs_attention"
+      }
+    },
+    {
+      "name": "combined_signals_make_one_event",
+      "group": "detection_combined",
+      "input": {
+        "fasting_glucose": {
+          "previous": { "value": 98, "unit": "mgdl", "date": "2027-03-02", "context": "fasting", "source": "meter" },
+          "current": { "value": 142, "unit": "mgdl", "date": "2027-03-21", "context": "fasting", "source": "meter" }
+        },
+        "risk_tier": {
+          "previous": { "tier_index": 0, "tier_name": "Low", "date": "2027-02-01" },
+          "current": { "tier_index": 2, "tier_name": "High", "date": "2027-03-21" }
+        }
+      },
+      "expect": {
+        "triggered": true,
+        "signals": [
+          { "name": "fasting_glucose", "direction": "rise", "from_value": 98, "to_value": 142 },
+          { "name": "risk_tier", "direction": "up", "from_value": 0, "to_value": 2 }
+        ],
+        "label": "needs_attention"
+      }
+    }
+  ],
+  "suppression_cases": [
+    {
+      "name": "suppress_when_alert_active",
+      "input": { "alert_active": true, "has_consent": true, "checkins_enabled": true },
+      "expect": { "allow": false, "reason": "alert_active" }
+    },
+    {
+      "name": "suppress_when_explained_by_chip",
+      "input": { "reading_chips": ["not_fasted"], "has_consent": true, "checkins_enabled": true },
+      "expect": { "allow": false, "reason": "explained_by_chip" }
+    },
+    {
+      "name": "suppress_when_disabled_by_user",
+      "input": { "has_consent": true, "checkins_enabled": false },
+      "expect": { "allow": false, "reason": "disabled_by_user" }
+    },
+    {
+      "name": "suppress_without_context_consent",
+      "input": { "has_consent": false, "checkins_enabled": true },
+      "expect": { "allow": false, "reason": "no_consent" }
+    },
+    {
+      "name": "suppress_cooldown_13_days",
+      "input": { "has_consent": true, "checkins_enabled": true, "days_since_last_prompt": 13, "prompts_in_90_days": 1 },
+      "expect": { "allow": false, "reason": "cooldown" }
+    },
+    {
+      "name": "allow_cooldown_14_days",
+      "input": { "has_consent": true, "checkins_enabled": true, "days_since_last_prompt": 14, "prompts_in_90_days": 1 },
+      "expect": { "allow": true, "reason": null }
+    },
+    {
+      "name": "suppress_fourth_prompt_in_90_days",
+      "input": { "has_consent": true, "checkins_enabled": true, "days_since_last_prompt": 25, "prompts_in_90_days": 3 },
+      "expect": { "allow": false, "reason": "max_per_90_days" }
+    },
+    {
+      "name": "suppress_within_snooze_window",
+      "input": { "has_consent": true, "checkins_enabled": true, "snoozed_until_in_future": true },
+      "expect": { "allow": false, "reason": "snoozed" }
+    },
+    {
+      "name": "two_consecutive_skips_prompts_keep_on_question",
+      "input": { "has_consent": true, "checkins_enabled": true, "consecutive_skips": 2, "days_since_last_prompt": 20, "prompts_in_90_days": 2 },
+      "expect": { "allow": true, "reason": null, "ask_keep_checkins_on": true }
+    }
+  ],
+  "direction_label_cases": [
+    {
+      "name": "glucose_140_to_95_is_improved",
+      "input": {
+        "signals": [{ "name": "fasting_glucose", "direction": "fall", "from_value": 140, "to_value": 95 }],
+        "answers": {}
+      },
+      "expect": { "label": "improved" }
+    },
+    {
+      "name": "glucose_110_to_65_below_70_needs_attention",
+      "input": {
+        "signals": [{ "name": "fasting_glucose", "direction": "fall", "from_value": 110, "to_value": 65 }],
+        "answers": {}
+      },
+      "expect": { "label": "needs_attention" }
+    },
+    {
+      "name": "weight_loss_intended_is_improved",
+      "input": {
+        "signals": [{ "name": "weight", "direction": "loss", "from_value": 84.0, "to_value": 80.0 }],
+        "answers": { "weight_intent": "on_purpose" }
+      },
+      "expect": { "label": "improved" }
+    },
+    {
+      "name": "weight_loss_unintended_needs_attention",
+      "input": {
+        "signals": [{ "name": "weight", "direction": "loss", "from_value": 84.0, "to_value": 80.0 }],
+        "answers": { "weight_intent": "not_on_purpose" }
+      },
+      "expect": { "label": "needs_attention" }
+    }
+  ],
+  "pattern_cases": [
+    {
+      "name": "two_of_three_rises_shows_pattern",
+      "input": {
+        "events": [
+          { "signal": "fasting_glucose", "direction": "rise", "factors": ["recent_illness_or_infection"] },
+          { "signal": "fasting_glucose", "direction": "rise", "factors": ["recent_illness_or_infection", "poor_sleep"] },
+          { "signal": "fasting_glucose", "direction": "rise", "factors": ["travelled"] }
+        ]
+      },
+      "expect": {
+        "patterns": [
+          { "signal": "fasting_glucose", "direction": "rise", "factor": "recent_illness_or_infection", "count_with_factor": 2, "total_events": 3 }
+        ]
+      }
+    },
+    {
+      "name": "one_of_three_rises_no_pattern",
+      "input": {
+        "events": [
+          { "signal": "fasting_glucose", "direction": "rise", "factors": ["recent_illness_or_infection"] },
+          { "signal": "fasting_glucose", "direction": "rise", "factors": ["poor_sleep"] },
+          { "signal": "fasting_glucose", "direction": "rise", "factors": ["travelled"] }
+        ]
+      },
+      "expect": { "patterns": [] }
+    },
+    {
+      "name": "only_two_rises_total_no_pattern",
+      "input": {
+        "events": [
+          { "signal": "fasting_glucose", "direction": "rise", "factors": ["recent_illness_or_infection"] },
+          { "signal": "fasting_glucose", "direction": "rise", "factors": ["recent_illness_or_infection"] }
+        ]
+      },
+      "expect": { "patterns": [] }
+    }
+  ]
+}
