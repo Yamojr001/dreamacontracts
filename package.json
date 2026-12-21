@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "validate": "node scripts/validate.mjs",
-    "build:tokens": "node scripts/generate-tokens.mjs"
+    "build:tokens": "node scripts/generate-tokens.mjs",
+    "audit:release": "node scripts/audit-release.mjs"
   }
 }
