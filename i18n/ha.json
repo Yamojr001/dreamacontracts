@@ -2,6 +2,7 @@
   "app": {
     "name": "Dreama",
     "disclaimer": "Wannan taimakon tantancewa ne kawai kuma ba ya tabbatar da cutar siga.",
+    "ada_cutoff_notice": "Dreama tana amfani da ƙaʼidar ADA (kusa da cutar siga daga 100 mg/dL / 5.6 mmol/L; matakin cutar siga daga 126 mg/dL / 7.0 mmol/L). Gwaji ɗaya ba ya tabbatar da cutar siga — ku tabbatar a asibiti.",
     "ogtt_disclaimer": "Wannan bayanin gwajin tantancewa ne kuma ba ya maye gurbin binciken likita.",
     "provisional_banner": "Ƙiyasi ne kawai; za a sake duba shi idan an haɗu da intanet.",
     "sync_changed_notice": "An sabunta sakamakon tantancewar ku bayan an haɗa da uwar garken Dreama."
@@ -20,7 +21,7 @@
   "next_steps": {
     "screen_again_12m": "Sake yin tantancewa bayan watanni 12, ko da wuri idan kun lura da ƙishirwa mai yawa, yawan fitsari, ko gajiya marar dalili.",
     "clinic_check_next_visit": "Tambayi ma'aikaciyar jinya ko likita gwajin sukarin jini ko OGTT a ziyararku ta gaba, kuma ku sake tantancewa bayan watanni 6.",
-    "see_doctor_1_2w": "Ku ga likita cikin mako 1 zuwa 2 domin yin gwajin HbA1c ko sukarin jini kafin cin abinci.",
+    "see_doctor_1_2w": "Sakamakon ku yana cikin matakin hawan sukari ko matakin cutar siga — don Allah ku tabbatar a asibiti cikin mako 1 zuwa 2 ta hanyar gwajin HbA1c ko sukarin jini.",
     "see_doctor_24_48h": "Ku ga likita cikin awanni 24 zuwa 48 domin yin gwajin sukarin jini ko HbA1c. Kada ku jira alamomi su ƙara tsanani.",
     "speak_to_clinic_pregnancy": "Maki na tantance cutar siga ba a tsara shi don mata masu ciki ba. Ku tuntuɓi asibitin awo don gwajin sukarin jini da ya dace."
   },
@@ -33,7 +34,9 @@
     "low_activity": "Ƙarancin motsa jiki a mako",
     "female_history": "Tarihin cutar siga a lokacin ciki, haihuwar jariri sama da kilo 4, ko PCOS",
     "prior_high_glucose": "Tsohon tarihin hawan sukarin jini",
-    "diagnostic_range": "Sukarin jini ko HbA1c yana cikin matakin cutar siga",
+    "prediabetes_range": "Sukarin jini mai ɗan hawa ko OGTT a matakin kusa da cutar siga (ƙaʼidar ADA: 100 mg/dL / 5.6 mmol/L)",
+    "random_high_with_symptoms": "Sukarin jini mai yawa (>= 200 mg/dL / 11.1 mmol/L) tare da alamomi — don Allah ku tabbatar a asibiti",
+    "diagnostic_range": "Sukarin jini, HbA1c, ko OGTT yana cikin matakin cutar siga — don Allah ku tabbatar a asibiti",
     "classic_symptoms": "Alamomin cutar siga guda biyu ko fiye",
     "sudden_onset": "Alamomi sun fara ba zato ba tsammani cikin 'yan makonnin da suka wuce",
     "symptoms": "Alamomin da aka bayar sun ƙara matakin haɗarin ku"
@@ -41,8 +44,10 @@
   "alerts": {
     "emergency_title": "Nemi taimakon likita yanzu.",
     "emergency_body": "Amsoshin ku na iya zama alamar babbar matsala. Ku tafi asibiti mafi kusa nan take.",
-    "hypoglycemia_title": "Sha abin zaƙi mai sauri yanzu.",
-    "hypoglycemia_body": "Sukarin jinin ku ya yi ƙasa sosai. Ku sha kwayoyin glucose 3 zuwa 4, rabin kofi na ruwan 'ya'yan itace mai zaƙi, ko cokali 1 na zuma, sannan ku sake gwada bayan mintuna 15.",
+    "severe_hypoglycemia_title": "Ƙarancin sukarin jini mai tsanani — nemi taimakon likita yanzu.",
+    "severe_hypoglycemia_body": "Sukarin jinin ku ya yi ƙasa sosai (ƙasa da 54 mg/dL / 3.0 mmol/L). Idan kuna cikin hayyaci, ku sha abin zaƙi nan take kuma ku nemi taimakon gaggawa yanzu. Kira 112 ko tafi asibiti mafi kusa.",
+    "hypoglycemia_title": "Ƙarancin sukarin jini — sha abin zaƙi ka sake gwaji.",
+    "hypoglycemia_body": "Sukarin jinin ku ya yi ƙasa (54–69 mg/dL / 3.0–3.8 mmol/L). Ku sha kwayoyin glucose 3 zuwa 4, rabin kofi na ruwan ʼyaʼyan itace mai zaƙi, ko cokali 1 na zuma, sannan ku sake gwada bayan mintuna 15.",
     "severe_hyperglycemia_title": "Nemi taimakon likita a yau.",
     "severe_hyperglycemia_body": "Sukarin jinin ku ya yi sama da haɗari. Ku sha ruwa idan za ku iya kuma ku tafi asibiti mafi kusa.",
     "call_emergency": "Kira lambar gaggawa (112)",

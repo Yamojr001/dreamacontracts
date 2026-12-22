@@ -35,6 +35,8 @@ assert(rules.scoring_arithmetic === 'integer_s10_round_half_up', 'rules specifie
 assert(rules.ogtt.fasting_hours_min === 8 && rules.ogtt.fasting_hours_max === 14, 'OGTT fasting window is 8 to 14 hours');
 assert(rules.plausibility.min_mgdl === 20 && rules.plausibility.max_mgdl === 600, 'Glucose plausibility is 20..600 mg/dL');
 assert(rules.weights.prior_high_glucose === 10, 'prior_high_glucose weight is 10');
+assert(rules.alerts?.severe_low_mgdl === 54 && rules.alerts?.low_mgdl === 70 && rules.alerts?.high_mgdl === 250, 'ADA severe_low (<54), low (54-69), high (>250) alerts present');
+assert(rules.glucose_overrides?.prediabetes_standard === 'ADA' && rules.glucose_overrides?.fasting_elevated_mgdl === 100 && rules.glucose_overrides?.random_with_symptoms_mgdl === 200, 'ADA glucose_overrides present in rules');
 assert(rules.subscores_s10 && rules.subscores_s10.bp.high_diastolic_gte === 80, 'locked subscores_s10 present');
 assert(rules.change_triggers?.glucose?.min_abs_mgdl === 30 && rules.change_triggers?.glucose?.min_rel_percent === 20, 'change_triggers present in rules');
 assert(rules.checkin_limits?.cooldown_days === 14 && rules.checkin_limits?.max_per_90_days === 3, 'checkin_limits present in rules');
@@ -57,9 +59,9 @@ const totalCases =
   golden.convert_cases.length +
   golden.plausible_cases.length +
   golden.bmi_cases.length;
-assert(golden.screening_cases.length === 117, `screening_cases count is ${golden.screening_cases.length}`);
+assert(golden.screening_cases.length === 127, `screening_cases count is ${golden.screening_cases.length}`);
 assert(golden.ogtt_cases.length === 22, `ogtt_cases count is ${golden.ogtt_cases.length}`);
-assert(totalCases === 184, `Total locked golden fixture cases (${totalCases}) == 184`);
+assert(totalCases === 194, `Total locked golden fixture cases (${totalCases}) == 194`);
 
 // 4. EN / HA i18n key parity + Hausa hooked glyphs
 const en = readJson('i18n/en.json');

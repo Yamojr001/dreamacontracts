@@ -16,7 +16,14 @@ WEIGHTS = {"glucose": 35, "body": 15, "family": 15, "age": 10,
            "bp": 10, "activity": 8, "female_hx": 7, "prior_high_glucose": 10}
 TIERS = ["Low", "Moderate", "High", "Very High"]
 CLASSIC = {"urination", "thirst", "weight_loss", "hunger"}
-LOCKED_REASONS = {"diagnostic_range", "classic_symptoms", "sudden_onset", "symptoms"}
+LOCKED_REASONS = {
+    "diagnostic_range",
+    "prediabetes_range",
+    "random_high_with_symptoms",
+    "classic_symptoms",
+    "sudden_onset",
+    "symptoms",
+}
 
 
 def dec_round(v):
@@ -114,6 +121,8 @@ def evaluate(i, today):
     g_mg = None
     if i.get("glucose_value") is not None:
         g_mg = to_mgdl(i["glucose_value"], i["glucose_unit"])
+        if g_mg < 54:
+            return {"kind": "alert", "alert_type": "severe_hypoglycemia"}
         if g_mg < 70:
             return {"kind": "alert", "alert_type": "hypoglycemia"}
         if g_mg > 250:
@@ -132,24 +141,43 @@ def evaluate(i, today):
 
     uncertain = glucose_uncertain(i)
     a1c10 = hba1c_tenths(i["hba1c_percent"]) if i.get("hba1c_percent") is not None else None
-    in_range = ((g_mg is not None and g_mg >= 126 and not uncertain)
-                or (a1c10 is not None and a1c10 >= 65)
-                or i.get("ogtt_overall") == "diabetes")
-    if in_range:
-        tier = max(tier, 2)
-        reasons.append("diagnostic_range")
-
     c = len(CLASSIC & set(i.get("classic_symptoms", [])))
     k = len(set(i.get("supporting_symptoms", [])))
-    if c >= 2:
+    has_any_symptoms = (c >= 1) or (k >= 1)
+
+    # ADA/WHO glucose & diagnostic overrides (final tier = higher of DRID tier and override tier)
+    in_diagnostic = ((g_mg is not None and g_mg >= 126 and not uncertain)
+                     or (a1c10 is not None and a1c10 >= 65)
+                     or i.get("ogtt_overall") == "diabetes")
+    random_high_symptoms = (g_mg is not None and g_mg >= 200
+                            and i.get("fasted_8h") is not True
+                            and has_any_symptoms)
+    in_prediabetes = ((g_mg is not None and 100 <= g_mg < 126 and not uncertain)
+                      or i.get("ogtt_overall") == "prediabetes")
+
+    if in_diagnostic:
         tier = max(tier, 2)
-        reasons.append("classic_symptoms")
+        reasons.append("diagnostic_range")
+    elif random_high_symptoms:
+        tier = max(tier, 2)
+        reasons.append("random_high_with_symptoms")
         if i.get("sudden_onset"):
             tier = 3
             reasons.append("sudden_onset")
-    elif c == 1 or k >= 2:
-        tier = min(tier + 1, 3)
-        reasons.append("symptoms")
+    elif in_prediabetes:
+        tier = max(tier, 1)
+        reasons.append("prediabetes_range")
+
+    if not random_high_symptoms:
+        if c >= 2:
+            tier = max(tier, 2)
+            reasons.append("classic_symptoms")
+            if i.get("sudden_onset"):
+                tier = 3
+                reasons.append("sudden_onset")
+        elif c == 1 or k >= 2:
+            tier = min(tier + 1, 3)
+            reasons.append("symptoms")
 
     lab_ok = False
     if i.get("lab_date") and (g_mg is not None or a1c10 is not None):

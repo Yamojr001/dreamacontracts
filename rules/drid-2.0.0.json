@@ -20,6 +20,7 @@
     { "tier": 3, "max": 100, "name": "Very High", "next_step_key": "see_doctor_24_48h" }
   ],
   "alerts": {
+    "severe_low_mgdl": 54,
     "low_mgdl": 70,
     "high_mgdl": 250
   },
@@ -35,6 +36,16 @@
     "hba1c_tenths": 65,
     "ogtt_overall": "diabetes",
     "min_tier": 2
+  },
+  "glucose_overrides": {
+    "prediabetes_standard": "ADA",
+    "fasting_elevated_mgdl": 100,
+    "fasting_elevated_min_tier": 1,
+    "ogtt_impaired_overall": "prediabetes",
+    "ogtt_impaired_min_tier": 1,
+    "random_with_symptoms_mgdl": 200,
+    "random_with_symptoms_min_tier": 2,
+    "random_sudden_onset_tier": 3
   },
   "ogtt": {
     "fasting": [100, 126],
